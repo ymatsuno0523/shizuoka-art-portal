@@ -6,6 +6,7 @@ alter table public.circles add column if not exists phone text;
 alter table public.circles add column if not exists email text;
 alter table public.circles add column if not exists website_url text;
 alter table public.circles add column if not exists sns_instagram text;
+alter table public.circles add column if not exists sns_facebook text;
 alter table public.circles add column if not exists sns_x text;
 alter table public.circles add column if not exists sns_line text;
 

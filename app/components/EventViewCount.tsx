@@ -5,7 +5,7 @@ import { useAuth } from "@/app/components/AuthProvider";
 import { tokyoTodayKey } from "@/lib/events";
 import { createBrowserSupabase } from "@/lib/supabase-browser";
 
-const MIN_DISPLAY = 10;
+const MIN_DISPLAY = 1;
 const storageKey = (eventId: string) => `sap.eventView.${eventId}`;
 
 export default function EventViewCount({

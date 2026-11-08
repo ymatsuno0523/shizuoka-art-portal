@@ -60,6 +60,7 @@ export default function CircleForm({
   const [slugText, setSlugText] = useState(circle?.slug ?? "");
   const [sns, setSns] = useState({
     sns_instagram: circle?.sns_instagram ?? "",
+    sns_facebook: circle?.sns_facebook ?? "",
     sns_x: circle?.sns_x ?? "",
     sns_line: circle?.sns_line ?? "",
   });
@@ -152,6 +153,7 @@ export default function CircleForm({
       email: emptyToNull(email),
       website_url: externalHref(websiteUrl),
       sns_instagram: externalHref(sns.sns_instagram),
+      sns_facebook: externalHref(sns.sns_facebook),
       sns_x: externalHref(sns.sns_x),
       sns_line: externalHref(sns.sns_line),
       slug: parsedSlug.slug,

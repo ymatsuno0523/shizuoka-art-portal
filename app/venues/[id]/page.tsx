@@ -93,6 +93,7 @@ export default async function VenueDetailPage({
         <SnsIconLinks
           urls={{
             sns_instagram: venue.sns_instagram,
+            sns_facebook: venue.sns_facebook,
             sns_x: venue.sns_x,
             sns_line: venue.sns_line,
           }}

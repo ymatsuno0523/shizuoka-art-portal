@@ -89,6 +89,7 @@ export default async function CircleDetailPage({
         <SnsIconLinks
           urls={{
             sns_instagram: circle.sns_instagram,
+            sns_facebook: circle.sns_facebook,
             sns_x: circle.sns_x,
             sns_line: circle.sns_line,
           }}

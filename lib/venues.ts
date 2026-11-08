@@ -41,6 +41,7 @@ export type VenueRow = {
   payment_text?: string | null;
   website_url?: string | null;
   sns_instagram?: string | null;
+  sns_facebook?: string | null;
   sns_x?: string | null;
   sns_line?: string | null;
   created_by?: string | null;
@@ -68,13 +69,13 @@ const VENUE_LIST_COLUMNS_FALLBACK =
   "id, name, address, region, created_by, venue_images(id, url, sort_order)";
 
 const VENUE_DETAIL_COLUMNS =
-  "id, slug, name, description, address, region, kind, phone, hours_text, holiday_text, fee_text, access_transit, access_car, parking_text, payment_text, website_url, sns_instagram, sns_x, sns_line, created_by, venue_images(id, url, sort_order), venue_files(id, url, label, sort_order)";
+  "id, slug, name, description, address, region, kind, phone, hours_text, holiday_text, fee_text, access_transit, access_car, parking_text, payment_text, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, venue_images(id, url, sort_order), venue_files(id, url, label, sort_order)";
 
 const VENUE_DETAIL_COLUMNS_NO_FILES =
-  "id, slug, name, description, address, region, kind, phone, hours_text, holiday_text, fee_text, access_transit, access_car, parking_text, payment_text, website_url, sns_instagram, sns_x, sns_line, created_by, venue_images(id, url, sort_order)";
+  "id, slug, name, description, address, region, kind, phone, hours_text, holiday_text, fee_text, access_transit, access_car, parking_text, payment_text, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, venue_images(id, url, sort_order)";
 
 const VENUE_DETAIL_COLUMNS_FALLBACK =
-  "id, name, description, address, region, phone, hours_text, holiday_text, fee_text, access_transit, access_car, parking_text, payment_text, website_url, sns_instagram, sns_x, sns_line, created_by, venue_images(id, url, sort_order)";
+  "id, name, description, address, region, phone, hours_text, holiday_text, fee_text, access_transit, access_car, parking_text, payment_text, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, venue_images(id, url, sort_order)";
 
 function toVenue(
   row: VenueRow & {

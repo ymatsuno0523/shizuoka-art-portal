@@ -65,6 +65,7 @@ export default function VenueForm({
   const [slugText, setSlugText] = useState(venue?.slug ?? "");
   const [sns, setSns] = useState({
     sns_instagram: venue?.sns_instagram ?? "",
+    sns_facebook: venue?.sns_facebook ?? "",
     sns_x: venue?.sns_x ?? "",
     sns_line: venue?.sns_line ?? "",
   });
@@ -169,6 +170,7 @@ export default function VenueForm({
       payment_text: emptyToNull(paymentText),
       website_url: externalHref(websiteUrl),
       sns_instagram: externalHref(sns.sns_instagram),
+      sns_facebook: externalHref(sns.sns_facebook),
       sns_x: externalHref(sns.sns_x),
       sns_line: externalHref(sns.sns_line),
       slug: parsedSlug.slug,

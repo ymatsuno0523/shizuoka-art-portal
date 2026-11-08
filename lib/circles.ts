@@ -32,6 +32,7 @@ export type CircleRow = {
   email?: string | null;
   website_url?: string | null;
   sns_instagram?: string | null;
+  sns_facebook?: string | null;
   sns_x?: string | null;
   sns_line?: string | null;
   created_by?: string | null;
@@ -53,10 +54,10 @@ const CIRCLE_LIST_COLUMNS =
   "id, slug, name, description, address, region, genre, kind, created_by, circle_images(id, url, sort_order)";
 
 const CIRCLE_DETAIL_COLUMNS =
-  "id, slug, name, description, address, region, genre, kind, representative, phone, email, website_url, sns_instagram, sns_x, sns_line, created_by, circle_images(id, url, sort_order), circle_files(id, url, label, sort_order)";
+  "id, slug, name, description, address, region, genre, kind, representative, phone, email, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, circle_images(id, url, sort_order), circle_files(id, url, label, sort_order)";
 
 const CIRCLE_DETAIL_COLUMNS_FALLBACK =
-  "id, slug, name, description, address, region, genre, kind, representative, phone, email, website_url, sns_instagram, sns_x, sns_line, created_by, circle_images(id, url, sort_order)";
+  "id, slug, name, description, address, region, genre, kind, representative, phone, email, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, circle_images(id, url, sort_order)";
 
 function toCircle(
   row: CircleRow & {
