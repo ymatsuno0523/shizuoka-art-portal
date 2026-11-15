@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { eventEndKey, formatEventDate } from "@/lib/events";
+import { eventEndKey, formatEventDate, isNewEvent } from "@/lib/events";
 import { contentHref } from "@/lib/slug";
 
 type CalendarEvent = {
@@ -11,12 +11,14 @@ type CalendarEvent = {
   title: string;
   start_at: string;
   end_at: string | null;
+  created_at?: string | null;
   placeLabel: string | null;
 };
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 /** マップ選択色と同系。継続は通常より一段控えめでよいが、色の説明は揃える */
 const ONGOING_DOT = "#db7e45";
+const NEW_BADGE = "#c45c5c";
 const ONGOING_MIN_DAYS = 7;
 
 function tokyoParts(date: Date) {
@@ -221,6 +223,7 @@ export default function EventCalendar({ events }: { events: CalendarEvent[] }) {
           <ul className="space-y-2">
             {selectedEvents.map((event) => {
               const ongoing = isOngoingEvent(event);
+              const showNew = isNewEvent(event);
               return (
                 <li key={event.id}>
                   <Link
@@ -232,6 +235,14 @@ export default function EventCalendar({ events }: { events: CalendarEvent[] }) {
                         {formatEventDate(event.start_at)}
                         {event.end_at ? ` 〜 ${formatEventDate(event.end_at)}` : null}
                       </p>
+                      {showNew ? (
+                        <span
+                          className="inline-flex h-4 items-center rounded-full px-2 text-[10px] font-semibold leading-none text-white"
+                          style={{ backgroundColor: NEW_BADGE }}
+                        >
+                          NEW
+                        </span>
+                      ) : null}
                       {ongoing ? (
                         <span
                           className="inline-flex h-5 items-center rounded-full px-2 text-[10px] font-semibold leading-none text-white"

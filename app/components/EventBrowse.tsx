@@ -6,10 +6,9 @@ import EventCalendar from "@/app/components/EventCalendar";
 import MineGate from "@/app/components/MineGate";
 import NoImage from "@/app/components/NoImage";
 import PlacesMap from "@/app/components/PlacesMap";
+import EventStatusBadges from "@/app/components/EventStatusBadges";
 import {
   formatEventDateRange,
-  isCurrentEvent,
-  isPastEvent,
   sortEventsForList,
   type EventWithPlace,
 } from "@/lib/events";
@@ -71,6 +70,7 @@ export default function EventBrowse({
                 title: event.title,
                 start_at: event.start_at,
                 end_at: event.end_at,
+                created_at: event.created_at,
                 placeLabel: event.placeLabel,
               }))}
             />
@@ -99,15 +99,7 @@ export default function EventBrowse({
                         <p className="text-xs text-zinc-500">
                           {formatEventDateRange(event.start_at, event.end_at)}
                         </p>
-                        {isPastEvent(event) ? (
-                          <span className="inline-flex h-5 items-center rounded-full bg-zinc-100 px-2.5 text-[10px] font-semibold leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                            過去の展示
-                          </span>
-                        ) : isCurrentEvent(event) ? (
-                          <span className="inline-flex h-4 items-center rounded-full bg-[#db7e45] px-2 text-[10px] font-semibold leading-none text-white">
-                            会期中
-                          </span>
-                        ) : null}
+                        <EventStatusBadges event={event} />
                       </div>
                       <p className="mt-0.5 truncate font-semibold">{event.title}</p>
                       <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-2">

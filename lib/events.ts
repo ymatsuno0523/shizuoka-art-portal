@@ -37,6 +37,7 @@ export type EventRow = {
   website_url?: string | null;
   parking_text?: string | null;
   created_by?: string | null;
+  created_at?: string | null;
   slug?: string | null;
   view_count?: number | null;
 };
@@ -370,6 +371,20 @@ export function isCurrentEvent(
   today = tokyoTodayKey(),
 ) {
   return eventDateKey(event.start_at) <= today && eventEndKey(event) >= today;
+}
+
+/** 投稿から7日間（「週末どこいく」の週次チェック想定） */
+const NEW_EVENT_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isNewEvent(
+  event: { created_at?: string | null },
+  now = Date.now(),
+) {
+  if (!event.created_at) return false;
+  const created = new Date(event.created_at).getTime();
+  if (!Number.isFinite(created)) return false;
+  const age = now - created;
+  return age >= 0 && age < NEW_EVENT_MS;
 }
 
 export function formatEventDateRange(startAt: string, endAt?: string | null) {
