@@ -7,7 +7,6 @@ import { useAuth } from "@/app/components/AuthProvider";
 import { createBrowserSupabase } from "@/lib/supabase-browser";
 import LabelChecks from "@/app/components/LabelChecks";
 import ImageFields from "@/app/components/ImageFields";
-import PdfFields from "@/app/components/PdfFields";
 import SlugField from "@/app/components/SlugField";
 import type { CircleImage, CircleRow } from "@/lib/circles";
 import { REGIONS } from "@/lib/event-form";
@@ -15,12 +14,6 @@ import { orgKindOptions, regionOptions } from "@/lib/event-payload";
 import { parseLabels } from "@/lib/labels";
 import { requiredMessage, toUserFormError } from "@/lib/form-errors";
 import { contentHref, isMissingSlugColumn, parseSlug, withoutSlug } from "@/lib/slug";
-import {
-  MAX_ATTACHMENTS,
-  saveAttachments,
-  type Attachment,
-  type PendingAttachment,
-} from "@/lib/files";
 import { SNS_LINKS } from "@/lib/sns";
 import { externalHref } from "@/lib/urls";
 import { replaceAppHref } from "@/lib/tab-nav";
@@ -40,7 +33,7 @@ const emptyToNull = (value: string) => value.trim() || null;
 export default function CircleForm({
   circle,
 }: {
-  circle?: CircleRow & { images?: CircleImage[]; files?: Attachment[] };
+  circle?: CircleRow & { images?: CircleImage[] };
 }) {
   const isEdit = Boolean(circle);
   const { user, loading } = useAuth();
@@ -66,8 +59,6 @@ export default function CircleForm({
   });
   const [keptImages, setKeptImages] = useState<CircleImage[]>(circle?.images ?? []);
   const [files, setFiles] = useState<File[]>([]);
-  const [keptPdfs, setKeptPdfs] = useState<Attachment[]>(circle?.files ?? []);
-  const [pendingPdfs, setPendingPdfs] = useState<PendingAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,11 +118,6 @@ export default function CircleForm({
 
     if (keptImages.length + files.length > MAX_CIRCLE_IMAGES) {
       setError(`画像は${MAX_CIRCLE_IMAGES}枚までです。`);
-      return;
-    }
-
-    if (keptPdfs.length + pendingPdfs.length > MAX_ATTACHMENTS) {
-      setError(`PDFは${MAX_ATTACHMENTS}件までです。`);
       return;
     }
 
@@ -232,28 +218,6 @@ export default function CircleForm({
         `${toUserFormError(
           imageFailed instanceof Error ? imageFailed.message : null,
           "画像の保存に失敗しました。",
-        )} 団体は保存されています。`,
-      );
-      replaceAppHref(router, savedPath);
-      return;
-    }
-
-    try {
-      await saveAttachments(supabase, {
-        table: "circle_files",
-        idColumn: "circle_id",
-        entityId: circleId,
-        userId: user.id,
-        original: circle?.files ?? [],
-        kept: keptPdfs,
-        pending: pendingPdfs,
-      });
-    } catch (fileFailed) {
-      setSubmitting(false);
-      setError(
-        `${toUserFormError(
-          fileFailed instanceof Error ? fileFailed.message : null,
-          "PDFの保存に失敗しました。",
         )} 団体は保存されています。`,
       );
       replaceAppHref(router, savedPath);
@@ -398,13 +362,6 @@ export default function CircleForm({
           max={MAX_CIRCLE_IMAGES}
           onKeptChange={setKeptImages}
           onFilesChange={setFiles}
-        />
-
-        <PdfFields
-          kept={keptPdfs}
-          pending={pendingPdfs}
-          onKeptChange={setKeptPdfs}
-          onPendingChange={setPendingPdfs}
         />
 
         <SlugField value={slugText} onChange={setSlugText} />

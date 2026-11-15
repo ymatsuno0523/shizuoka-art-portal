@@ -165,7 +165,7 @@ export default function PostsClient() {
   }
 
   async function handleDeleteCircle(id: string) {
-    if (!confirm("この団体を削除しますか？画像とPDFも一緒に消えます。")) return;
+    if (!confirm("この団体を削除しますか？画像も一緒に消えます。")) return;
     const result = await deleteOwnedContent("circle", id);
     if (result.error) {
       setError(result.error);

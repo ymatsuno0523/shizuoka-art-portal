@@ -5,7 +5,6 @@ import { CategoryChips } from "@/app/components/CategoryChip";
 import ImageSlider from "@/app/components/ImageSlider";
 import { InfoEmail, InfoLink, InfoPhone, InfoRow } from "@/app/components/InfoRow";
 import OwnerActions from "@/app/components/OwnerActions";
-import PdfLinks from "@/app/components/PdfLinks";
 import RelatedEventList from "@/app/components/RelatedEventList";
 import SaveButton from "@/app/components/SaveButton";
 import SnsIconLinks from "@/app/components/SnsIconLinks";
@@ -85,7 +84,6 @@ export default async function CircleDetailPage({
         <InfoPhone value={circle.phone} />
         <InfoEmail value={circle.email} />
         <InfoLink label="HP" href={circle.website_url} />
-        <PdfLinks files={circle.files} />
         <SnsIconLinks
           urls={{
             sns_instagram: circle.sns_instagram,

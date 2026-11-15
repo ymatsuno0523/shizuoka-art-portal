@@ -1,5 +1,4 @@
 import { createSupabaseClient } from "@/lib/supabase";
-import { sortedAttachments, type Attachment } from "@/lib/files";
 import { parseLabels } from "@/lib/labels";
 import { isMissingSlugColumn, isUuid, withoutSlugColumn } from "@/lib/slug";
 
@@ -41,7 +40,6 @@ export type CircleRow = {
 
 export type CircleWithImages = CircleRow & {
   images: CircleImage[];
-  files: Attachment[];
 };
 
 function sortedImages(images: CircleImage[] | null) {
@@ -54,22 +52,17 @@ const CIRCLE_LIST_COLUMNS =
   "id, slug, name, description, address, region, genre, kind, created_by, circle_images(id, url, sort_order)";
 
 const CIRCLE_DETAIL_COLUMNS =
-  "id, slug, name, description, address, region, genre, kind, representative, phone, email, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, circle_images(id, url, sort_order), circle_files(id, url, label, sort_order)";
-
-const CIRCLE_DETAIL_COLUMNS_FALLBACK =
   "id, slug, name, description, address, region, genre, kind, representative, phone, email, website_url, sns_instagram, sns_facebook, sns_x, sns_line, created_by, circle_images(id, url, sort_order)";
 
 function toCircle(
   row: CircleRow & {
     circle_images: CircleImage[] | null;
-    circle_files?: Attachment[] | null;
   },
 ): CircleWithImages {
   return {
     ...row,
     kind: parseLabels(row.kind),
     images: sortedImages(row.circle_images),
-    files: sortedAttachments(row.circle_files),
   };
 }
 
@@ -118,10 +111,7 @@ async function queryCircle(columns: string, key: string) {
 }
 
 export async function getCircle(id: string) {
-  let { data, error } = await queryCircle(CIRCLE_DETAIL_COLUMNS, id);
-  if (error) {
-    ({ data, error } = await queryCircle(CIRCLE_DETAIL_COLUMNS_FALLBACK, id));
-  }
+  const { data, error } = await queryCircle(CIRCLE_DETAIL_COLUMNS, id);
 
   if (error) return { circle: null, error };
   if (!data) return { circle: null, error: null };
@@ -130,7 +120,6 @@ export async function getCircle(id: string) {
     circle: toCircle(
       data as unknown as CircleRow & {
         circle_images: CircleImage[] | null;
-        circle_files?: Attachment[] | null;
       },
     ),
     error: null,
