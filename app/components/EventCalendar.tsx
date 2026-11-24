@@ -235,20 +235,20 @@ export default function EventCalendar({ events }: { events: CalendarEvent[] }) {
                         {formatEventDate(event.start_at)}
                         {event.end_at ? ` 〜 ${formatEventDate(event.end_at)}` : null}
                       </p>
-                      {showNew ? (
-                        <span
-                          className="inline-flex h-4 items-center rounded-full px-2 text-[10px] font-semibold leading-none text-white"
-                          style={{ backgroundColor: NEW_BADGE }}
-                        >
-                          NEW
-                        </span>
-                      ) : null}
                       {ongoing ? (
                         <span
                           className="inline-flex h-5 items-center rounded-full px-2 text-[10px] font-semibold leading-none text-white"
                           style={{ backgroundColor: ONGOING_DOT }}
                         >
                           継続
+                        </span>
+                      ) : null}
+                      {showNew ? (
+                        <span
+                          className="inline-flex h-4 items-center rounded-full px-2 text-[10px] font-semibold leading-none text-white"
+                          style={{ backgroundColor: NEW_BADGE }}
+                        >
+                          NEW
                         </span>
                       ) : null}
                     </div>

@@ -34,14 +34,14 @@ export default function EventStatusBadges({
 
   return (
     <>
-      {showNew ? (
-        <span className={badgeClass} style={{ backgroundColor: NEW_BADGE }}>
-          NEW
-        </span>
-      ) : null}
       {showCurrent ? (
         <span className={badgeClass} style={{ backgroundColor: CURRENT_BADGE }}>
           会期中
+        </span>
+      ) : null}
+      {showNew ? (
+        <span className={badgeClass} style={{ backgroundColor: NEW_BADGE }}>
+          NEW
         </span>
       ) : null}
     </>
