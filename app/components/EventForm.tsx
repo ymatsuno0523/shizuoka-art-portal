@@ -640,7 +640,7 @@ export default function EventForm({
         </label>
 
         <label className="block text-sm">
-          HP（任意）
+          公式リンク（任意）
           <input
             type="url"
             value={websiteUrl}

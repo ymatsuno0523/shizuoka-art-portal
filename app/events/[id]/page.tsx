@@ -136,7 +136,7 @@ export default async function EventDetailPage({
         <InfoRow label="問い合わせ" value={event.contact_name} />
         <InfoPhone value={event.contact_phone} />
         <InfoEmail value={event.contact_email} />
-        <InfoLink label="HP" href={event.website_url} />
+        <InfoLink label="公式リンク" href={event.website_url} />
         <InfoRow label="駐車場" value={event.parking_text} />
         <PdfLinks files={event.files} />
       </dl>
