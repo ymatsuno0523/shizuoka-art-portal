@@ -98,6 +98,7 @@ export default function ActivityClient() {
     }
 
     const supabase = createBrowserSupabase();
+    const userId = user.id;
     const eventEmbed =
       "events(id, title, start_at, end_at, is_year_round, year_round_text, region, genre, event_images(url, sort_order))";
     const eventEmbedBasic =
@@ -106,13 +107,13 @@ export default function ActivityClient() {
       const withYear = await supabase
         .from(table)
         .select(`created_at, ${eventEmbed}`)
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (!withYear.error) return withYear;
       return supabase
         .from(table)
         .select(`created_at, ${eventEmbedBasic}`)
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
     }
     Promise.all([
