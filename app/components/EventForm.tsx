@@ -175,7 +175,7 @@ export default function EventForm({
 
     if (yearRound) {
       if (!yearRoundText.trim()) {
-        setError("定期の開催ペースを入力してください。");
+        setError("定期の日程情報を入力してください。");
         return;
       }
     } else if (!startAt) {
@@ -410,7 +410,7 @@ export default function EventForm({
 
         {yearRound ? (
           <label className="block text-sm">
-            開催ペース
+            日程情報
             <textarea
               rows={3}
               value={yearRoundText}

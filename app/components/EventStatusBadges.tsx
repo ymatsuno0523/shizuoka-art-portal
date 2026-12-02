@@ -8,7 +8,7 @@ import {
 /** 会期中（オレンジ）と差別化した落ち着いた赤 */
 const NEW_BADGE = "#c45c5c";
 const CURRENT_BADGE = "#db7e45";
-const YEAR_ROUND_BADGE = "#5b8f8a";
+const YEAR_ROUND_BADGE = "#b78c4d";
 
 const badgeClass =
   "inline-flex h-4 items-center rounded-full px-2 text-[10px] font-semibold leading-none text-white";

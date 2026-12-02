@@ -245,7 +245,7 @@ export default function PostsClient() {
                     {formatEventScheduleLabel(item)}
                   </p>
                   {isYearRoundEvent(item) ? (
-                    <span className="inline-flex h-4 items-center rounded-full bg-[#5b8f8a] px-2 text-[10px] font-semibold leading-none text-white">
+                    <span className="inline-flex h-4 items-center rounded-full bg-[#b78c4d] px-2 text-[10px] font-semibold leading-none text-white">
                       定期
                     </span>
                   ) : isPastEvent(item) ? (

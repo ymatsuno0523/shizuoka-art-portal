@@ -91,7 +91,7 @@ export default async function EventDetailPage({
 
       <dl className="mt-8 divide-y divide-zinc-200 dark:divide-zinc-800">
         {yearRound ? (
-          <InfoRow label="開催ペース" value={scheduleLabel} />
+          <InfoRow label="日程情報" value={scheduleLabel} />
         ) : (
           <InfoRow label="開催日" value={scheduleLabel} />
         )}
