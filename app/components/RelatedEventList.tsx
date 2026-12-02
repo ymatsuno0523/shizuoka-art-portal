@@ -3,7 +3,7 @@ import { CategoryChips } from "@/app/components/CategoryChip";
 import EventStatusBadges from "@/app/components/EventStatusBadges";
 import NoImage from "@/app/components/NoImage";
 import {
-  formatEventDateRange,
+  formatEventScheduleLabel,
   sortEventsForList,
   type EventWithPlace,
 } from "@/lib/events";
@@ -41,7 +41,7 @@ export default function RelatedEventList({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs text-zinc-500">
-                    {formatEventDateRange(event.start_at, event.end_at)}
+                    {formatEventScheduleLabel(event)}
                   </p>
                   <EventStatusBadges event={event} />
                 </div>

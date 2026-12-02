@@ -9,8 +9,9 @@ import ThumbCard, { firstImageUrl } from "@/app/components/ThumbCard";
 import { useAuth } from "@/app/components/AuthProvider";
 import { createBrowserSupabase } from "@/lib/supabase-browser";
 import {
-  formatEventDateRange,
+  formatEventScheduleLabel,
   isPastEvent,
+  isYearRoundEvent,
 } from "@/lib/events";
 import { parseLabels } from "@/lib/labels";
 import { embedOne } from "@/app/mypage/embed";
@@ -22,6 +23,8 @@ type EventItem = {
   title: string;
   start_at: string;
   end_at: string | null;
+  is_year_round?: boolean | null;
+  year_round_text?: string | null;
   region: string | null;
   genre: string[];
   imageUrl: string | null;
@@ -42,6 +45,8 @@ type EventEmbed = {
   title: string;
   start_at: string;
   end_at: string | null;
+  is_year_round?: boolean | null;
+  year_round_text?: string | null;
   region: string | null;
   genre: unknown;
   event_images: { url: string; sort_order: number | null }[] | null;
@@ -62,6 +67,8 @@ function toEventItem(value: EventEmbed, flags: { going?: boolean; saved?: boolea
     title: value.title,
     start_at: value.start_at,
     end_at: value.end_at,
+    is_year_round: value.is_year_round,
+    year_round_text: value.year_round_text,
     region: value.region,
     genre: parseLabels(value.genre),
     imageUrl: firstImageUrl(value.event_images),
@@ -91,21 +98,26 @@ export default function ActivityClient() {
     }
 
     const supabase = createBrowserSupabase();
+    const eventEmbed =
+      "events(id, title, start_at, end_at, is_year_round, year_round_text, region, genre, event_images(url, sort_order))";
+    const eventEmbedBasic =
+      "events(id, title, start_at, end_at, region, genre, event_images(url, sort_order))";
+    async function loadEventReactions(table: "event_going" | "event_saves") {
+      const withYear = await supabase
+        .from(table)
+        .select(`created_at, ${eventEmbed}`)
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      if (!withYear.error) return withYear;
+      return supabase
+        .from(table)
+        .select(`created_at, ${eventEmbedBasic}`)
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+    }
     Promise.all([
-      supabase
-        .from("event_going")
-        .select(
-          "created_at, events(id, title, start_at, end_at, region, genre, event_images(url, sort_order))",
-        )
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("event_saves")
-        .select(
-          "created_at, events(id, title, start_at, end_at, region, genre, event_images(url, sort_order))",
-        )
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false }),
+      loadEventReactions("event_going"),
+      loadEventReactions("event_saves"),
       (async () => {
         const withKind = await supabase
           .from("venue_saves")
@@ -298,9 +310,13 @@ export default function ActivityClient() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs text-zinc-500">
-                    {formatEventDateRange(item.start_at, item.end_at)}
+                    {formatEventScheduleLabel(item)}
                   </p>
-                  {isPastEvent(item) ? (
+                  {isYearRoundEvent(item) ? (
+                    <span className="inline-flex h-4 items-center rounded-full bg-[#5b8f8a] px-2 text-[10px] font-semibold leading-none text-white">
+                      定期
+                    </span>
+                  ) : isPastEvent(item) ? (
                     <span className="inline-flex h-5 items-center rounded-full bg-zinc-100 px-2.5 text-[10px] font-semibold leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                       過去の展示
                     </span>

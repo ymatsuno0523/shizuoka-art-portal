@@ -8,7 +8,8 @@ import NoImage from "@/app/components/NoImage";
 import PlacesMap from "@/app/components/PlacesMap";
 import EventStatusBadges from "@/app/components/EventStatusBadges";
 import {
-  formatEventDateRange,
+  formatEventScheduleLabel,
+  isYearRoundEvent,
   sortEventsForList,
   type EventWithPlace,
 } from "@/lib/events";
@@ -49,7 +50,7 @@ export default function EventBrowse({
           title: event.title,
           href: contentHref("events", event),
           subtitle: [
-            formatEventDateRange(event.start_at, event.end_at),
+            formatEventScheduleLabel(event),
             event.placeLabel || event.region,
           ]
             .filter(Boolean)
@@ -64,15 +65,17 @@ export default function EventBrowse({
         if (view === "calendar") {
           return (
             <EventCalendar
-              events={items.map((event) => ({
-                id: event.id,
-                slug: event.slug,
-                title: event.title,
-                start_at: event.start_at,
-                end_at: event.end_at,
-                created_at: event.created_at,
-                placeLabel: event.placeLabel,
-              }))}
+              events={items
+                .filter((event) => !isYearRoundEvent(event))
+                .map((event) => ({
+                  id: event.id,
+                  slug: event.slug,
+                  title: event.title,
+                  start_at: event.start_at,
+                  end_at: event.end_at,
+                  created_at: event.created_at,
+                  placeLabel: event.placeLabel,
+                }))}
             />
           );
         }
@@ -97,7 +100,7 @@ export default function EventBrowse({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-xs text-zinc-500">
-                          {formatEventDateRange(event.start_at, event.end_at)}
+                          {formatEventScheduleLabel(event)}
                         </p>
                         <EventStatusBadges event={event} />
                       </div>

@@ -7,7 +7,11 @@ import { CategoryChips } from "@/app/components/CategoryChip";
 import ThumbCard, { firstImageUrl } from "@/app/components/ThumbCard";
 import { useAuth } from "@/app/components/AuthProvider";
 import { createBrowserSupabase } from "@/lib/supabase-browser";
-import { formatEventDateRange, isPastEvent } from "@/lib/events";
+import {
+  formatEventScheduleLabel,
+  isPastEvent,
+  isYearRoundEvent,
+} from "@/lib/events";
 import { deleteOwnedContent } from "@/lib/delete-content";
 import { parseLabels } from "@/lib/labels";
 import MypageSubpage from "@/app/mypage/MypageSubpage";
@@ -18,6 +22,8 @@ type EventItem = {
   title: string;
   start_at: string;
   end_at: string | null;
+  is_year_round?: boolean | null;
+  year_round_text?: string | null;
   region: string | null;
   genre: string[];
   imageUrl: string | null;
@@ -77,11 +83,21 @@ export default function PostsClient() {
     }
 
     Promise.all([
-      supabase
-        .from("events")
-        .select("id, title, start_at, end_at, region, genre, event_images(url, sort_order)")
-        .eq("created_by", user.id)
-        .order("start_at", { ascending: false }),
+      (async () => {
+        const withYear = await supabase
+          .from("events")
+          .select(
+            "id, title, start_at, end_at, is_year_round, year_round_text, region, genre, event_images(url, sort_order)",
+          )
+          .eq("created_by", userId)
+          .order("start_at", { ascending: false });
+        if (!withYear.error) return withYear;
+        return supabase
+          .from("events")
+          .select("id, title, start_at, end_at, region, genre, event_images(url, sort_order)")
+          .eq("created_by", userId)
+          .order("start_at", { ascending: false });
+      })(),
       loadNamed("venues", "venue_images"),
       loadNamed("circles", "circle_images"),
     ]).then(([eventResult, venueResult, circleResult]) => {
@@ -91,6 +107,8 @@ export default function PostsClient() {
           title: string;
           start_at: string;
           end_at: string | null;
+          is_year_round?: boolean | null;
+          year_round_text?: string | null;
           region: string | null;
           genre: unknown;
           event_images: { url: string; sort_order: number | null }[] | null;
@@ -98,6 +116,8 @@ export default function PostsClient() {
           id: item.id,
           title: item.title,
           start_at: item.start_at,
+          is_year_round: item.is_year_round,
+          year_round_text: item.year_round_text,
           end_at: item.end_at,
           region: item.region,
           genre: parseLabels(item.genre),
@@ -222,9 +242,13 @@ export default function PostsClient() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs text-zinc-500">
-                    {formatEventDateRange(item.start_at, item.end_at)}
+                    {formatEventScheduleLabel(item)}
                   </p>
-                  {isPastEvent(item) ? (
+                  {isYearRoundEvent(item) ? (
+                    <span className="inline-flex h-4 items-center rounded-full bg-[#5b8f8a] px-2 text-[10px] font-semibold leading-none text-white">
+                      定期
+                    </span>
+                  ) : isPastEvent(item) ? (
                     <span className="inline-flex h-5 items-center rounded-full bg-zinc-100 px-2.5 text-[10px] font-semibold leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                       過去の展示
                     </span>

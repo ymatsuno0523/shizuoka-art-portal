@@ -15,8 +15,13 @@ import {
 } from "@/app/components/InfoRow";
 import OwnerActions from "@/app/components/OwnerActions";
 import PdfLinks from "@/app/components/PdfLinks";
-import { formatEventDateRange, getEvent } from "@/lib/events";
+import {
+  formatEventScheduleLabel,
+  getEvent,
+  isYearRoundEvent,
+} from "@/lib/events";
 import { contentHref, replacedSlugPath } from "@/lib/slug";
+import EventStatusBadges from "@/app/components/EventStatusBadges";
 
 export async function generateMetadata({
   params,
@@ -51,21 +56,25 @@ export default async function EventDetailPage({
   const canonical = replacedSlugPath("events", id, event.slug);
   if (canonical) redirect(canonical);
 
-  const dateLabel = formatEventDateRange(event.start_at, event.end_at);
+  const scheduleLabel = formatEventScheduleLabel(event);
+  const yearRound = isYearRoundEvent(event);
 
   return (
     <main className="px-4 py-6">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs text-zinc-500">{dateLabel}</p>
+        <p className="text-xs text-zinc-500">{scheduleLabel}</p>
+        <EventStatusBadges event={event} />
         <CategoryChips labels={event.genre} />
       </div>
       <h1 className="mt-1 text-xl font-bold">{event.title}</h1>
       <EventReactionBar eventId={event.id} createdBy={event.created_by} />
-      <EventViewCount
-        eventId={event.id}
-        createdBy={event.created_by}
-        initialCount={event.view_count}
-      />
+      {yearRound ? null : (
+        <EventViewCount
+          eventId={event.id}
+          createdBy={event.created_by}
+          initialCount={event.view_count}
+        />
+      )}
       <div className="mt-4">
         <ImageSlider
           urls={event.images.map((image) => image.url)}
@@ -81,7 +90,11 @@ export default async function EventDetailPage({
       )}
 
       <dl className="mt-8 divide-y divide-zinc-200 dark:divide-zinc-800">
-        <InfoRow label="開催日" value={dateLabel} />
+        {yearRound ? (
+          <InfoRow label="開催ペース" value={scheduleLabel} />
+        ) : (
+          <InfoRow label="開催日" value={scheduleLabel} />
+        )}
         <InfoRow label="開催時間" value={event.time_text} />
         <InfoRow label="時間補足" value={event.schedule_note} />
         <InfoRow label="休館・休み" value={event.holiday_text} />

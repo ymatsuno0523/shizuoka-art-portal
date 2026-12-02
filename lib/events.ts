@@ -36,11 +36,29 @@ export type EventRow = {
   contact_email?: string | null;
   website_url?: string | null;
   parking_text?: string | null;
+  is_year_round?: boolean | null;
+  year_round_text?: string | null;
   created_by?: string | null;
   created_at?: string | null;
   slug?: string | null;
   view_count?: number | null;
 };
+
+export function isYearRoundEvent(event: { is_year_round?: boolean | null }) {
+  return Boolean(event.is_year_round);
+}
+
+export function isMissingYearRoundColumn(message: string) {
+  return /is_year_round|year_round_text/i.test(message);
+}
+
+export function withoutYearRound<T extends {
+  is_year_round?: boolean | null;
+  year_round_text?: string | null;
+}>(payload: T) {
+  const { is_year_round: _flag, year_round_text: _text, ...rest } = payload;
+  return rest;
+}
 
 export type EventWithPlace = EventRow & {
   placeLabel: string | null;
@@ -360,16 +378,18 @@ export function eventEndKey(event: { start_at: string; end_at: string | null }) 
 }
 
 export function isPastEvent(
-  event: { start_at: string; end_at: string | null },
+  event: { start_at: string; end_at: string | null; is_year_round?: boolean | null },
   today = tokyoTodayKey(),
 ) {
+  if (isYearRoundEvent(event)) return false;
   return eventEndKey(event) < today;
 }
 
 export function isCurrentEvent(
-  event: { start_at: string; end_at: string | null },
+  event: { start_at: string; end_at: string | null; is_year_round?: boolean | null },
   today = tokyoTodayKey(),
 ) {
+  if (isYearRoundEvent(event)) return false;
   return eventDateKey(event.start_at) <= today && eventEndKey(event) >= today;
 }
 
@@ -393,9 +413,27 @@ export function formatEventDateRange(startAt: string, endAt?: string | null) {
   return `${startLabel} 〜 ${formatEventDate(endAt)}`;
 }
 
-export function sortEventsForList<T extends { start_at: string; end_at: string | null }>(
-  events: T[],
-) {
+/** 一覧・詳細用の日程表示。定期は自由記述を優先。 */
+export function formatEventScheduleLabel(event: {
+  start_at: string;
+  end_at?: string | null;
+  is_year_round?: boolean | null;
+  year_round_text?: string | null;
+}) {
+  if (isYearRoundEvent(event)) {
+    const text = event.year_round_text?.trim();
+    return text || "定期";
+  }
+  return formatEventDateRange(event.start_at, event.end_at);
+}
+
+export function sortEventsForList<
+  T extends {
+    start_at: string;
+    end_at: string | null;
+    is_year_round?: boolean | null;
+  },
+>(events: T[]) {
   const today = tokyoTodayKey();
   return [...events].sort((a, b) => {
     const aPast = isPastEvent(a, today);
@@ -405,6 +443,13 @@ export function sortEventsForList<T extends { start_at: string; end_at: string |
     if (aPast) {
       const byEnd = eventEndKey(b).localeCompare(eventEndKey(a));
       if (byEnd !== 0) return byEnd;
+      return eventDateKey(b.start_at).localeCompare(eventDateKey(a.start_at));
+    }
+
+    const aYear = isYearRoundEvent(a);
+    const bYear = isYearRoundEvent(b);
+    if (aYear !== bYear) return aYear ? 1 : -1;
+    if (aYear && bYear) {
       return eventDateKey(b.start_at).localeCompare(eventDateKey(a.start_at));
     }
 

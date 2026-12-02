@@ -9,7 +9,13 @@ import LabelChecks from "@/app/components/LabelChecks";
 import ImageFields from "@/app/components/ImageFields";
 import PdfFields from "@/app/components/PdfFields";
 import SlugField from "@/app/components/SlugField";
-import type { EventImage, EventRow } from "@/lib/events";
+import {
+  isMissingYearRoundColumn,
+  tokyoTodayKey,
+  withoutYearRound,
+  type EventImage,
+  type EventRow,
+} from "@/lib/events";
 import {
   CATEGORIES,
   toDateInputValue,
@@ -52,6 +58,8 @@ export default function EventForm({
   const router = useRouter();
   const [title, setTitle] = useState(event?.title ?? "");
   const [description, setDescription] = useState(event?.description ?? "");
+  const [yearRound, setYearRound] = useState(Boolean(event?.is_year_round));
+  const [yearRoundText, setYearRoundText] = useState(event?.year_round_text ?? "");
   const [startAt, setStartAt] = useState(
     event?.start_at ? toDateInputValue(event.start_at) : "",
   );
@@ -160,14 +168,18 @@ export default function EventForm({
     if (!user) return;
     setError(null);
 
-    if (!title.trim() || !startAt) {
-      setError(
-        !title.trim() && !startAt
-          ? "タイトルと開始日は必須です。"
-          : !title.trim()
-            ? requiredMessage("タイトル")
-            : requiredMessage("開始日"),
-      );
+    if (!title.trim()) {
+      setError(requiredMessage("タイトル"));
+      return;
+    }
+
+    if (yearRound) {
+      if (!yearRoundText.trim()) {
+        setError("定期の開催ペースを入力してください。");
+        return;
+      }
+    } else if (!startAt) {
+      setError(requiredMessage("開始日"));
       return;
     }
 
@@ -201,8 +213,12 @@ export default function EventForm({
     const payload = {
       title: title.trim(),
       description: emptyToNull(description),
-      start_at: startAt,
-      end_at: endAt || null,
+      start_at: yearRound
+        ? event?.start_at
+          ? toDateInputValue(event.start_at)
+          : tokyoTodayKey()
+        : startAt,
+      end_at: yearRound ? null : endAt || null,
       venue_id: placeMode === "venue" ? emptyToNull(venueId) : null,
       location_text: locationValue,
       address: addressValue,
@@ -222,6 +238,8 @@ export default function EventForm({
       contact_email: emptyToNull(contactEmail),
       website_url: externalHref(websiteUrl),
       parking_text: emptyToNull(parkingText),
+      is_year_round: yearRound,
+      year_round_text: yearRound ? emptyToNull(yearRoundText) : null,
       slug: parsedSlug.slug,
     };
 
@@ -249,6 +267,16 @@ export default function EventForm({
             .select("id")
             .single();
     let result = await write(payload);
+    if (result.error && isMissingYearRoundColumn(result.error.message)) {
+      if (yearRound) {
+        setSubmitting(false);
+        setError(
+          "定期イベント用の項目がまだデータベースにありません。supabase/event-year-round.sql を実行してください。",
+        );
+        return;
+      }
+      result = await write(withoutYearRound(payload) as typeof payload);
+    }
     if (result.error && isMissingCoordColumn(result.error.message)) {
       result = await write(withoutCoords(payload));
     }
@@ -370,26 +398,49 @@ export default function EventForm({
           hint="最大2つまで。"
         />
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block min-w-0 text-sm">
-            開始日
-            <input
-              type="date"
-              value={startAt}
-              onChange={(e) => setStartAt(e.target.value)}
+        <label className="flex items-center gap-1.5 text-sm">
+          <input
+            type="checkbox"
+            className="h-4 w-4 shrink-0 accent-zinc-900"
+            checked={yearRound}
+            onChange={(e) => setYearRound(e.target.checked)}
+          />
+          定期開催（日付を決めずに掲載）
+        </label>
+
+        {yearRound ? (
+          <label className="block text-sm">
+            開催ペース
+            <textarea
+              rows={3}
+              value={yearRoundText}
+              onChange={(e) => setYearRoundText(e.target.value)}
+              placeholder={"例: およそ3ヶ月に1回\n次回日程は決まり次第、別イベントとして掲載します"}
               className={`${inputClass} mt-1`}
             />
           </label>
-          <label className="block min-w-0 text-sm">
-            終了日（任意）
-            <input
-              type="date"
-              value={endAt}
-              onChange={(e) => setEndAt(e.target.value)}
-              className={`${inputClass} mt-1`}
-            />
-          </label>
-        </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block min-w-0 text-sm">
+              開始日
+              <input
+                type="date"
+                value={startAt}
+                onChange={(e) => setStartAt(e.target.value)}
+                className={`${inputClass} mt-1`}
+              />
+            </label>
+            <label className="block min-w-0 text-sm">
+              終了日（任意）
+              <input
+                type="date"
+                value={endAt}
+                onChange={(e) => setEndAt(e.target.value)}
+                className={`${inputClass} mt-1`}
+              />
+            </label>
+          </div>
+        )}
 
         <fieldset className="space-y-2 text-sm">
           <legend>会場（任意）</legend>
