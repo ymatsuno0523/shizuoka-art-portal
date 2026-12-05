@@ -62,7 +62,7 @@ export default async function EventDetailPage({
   return (
     <main className="px-4 py-6">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-xs text-zinc-500">{scheduleLabel}</p>
+        <p className="text-xs leading-4 text-zinc-500">{scheduleLabel}</p>
         <EventStatusBadges event={event} />
         <CategoryChips labels={event.genre} />
       </div>

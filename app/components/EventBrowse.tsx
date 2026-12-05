@@ -99,10 +99,10 @@ export default function EventBrowse({
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-2">
-                        <p className="min-w-0 truncate text-xs text-zinc-500">
+                        <p className="min-w-0 truncate text-xs leading-4 text-zinc-500">
                           {formatEventScheduleLabel(event)}
                         </p>
-                        <div className="shrink-0">
+                        <div className="flex shrink-0 items-center">
                           <EventStatusBadges event={event} />
                         </div>
                       </div>

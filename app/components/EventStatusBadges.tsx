@@ -37,7 +37,7 @@ export default function EventStatusBadges({
   if (!yearRound && !showNew && !showCurrent) return null;
 
   return (
-    <>
+    <span className="inline-flex items-center gap-1.5">
       {yearRound ? (
         <span className={badgeClass} style={{ backgroundColor: YEAR_ROUND_BADGE }}>
           定期
@@ -53,6 +53,6 @@ export default function EventStatusBadges({
           NEW
         </span>
       ) : null}
-    </>
+    </span>
   );
 }
