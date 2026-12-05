@@ -98,11 +98,13 @@ export default function EventBrowse({
                       <NoImage className="h-20 w-20 shrink-0 rounded-[6px]" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs text-zinc-500">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <p className="min-w-0 truncate text-xs text-zinc-500">
                           {formatEventScheduleLabel(event)}
                         </p>
-                        <EventStatusBadges event={event} />
+                        <div className="shrink-0">
+                          <EventStatusBadges event={event} />
+                        </div>
                       </div>
                       <p className="mt-0.5 truncate font-semibold">{event.title}</p>
                       <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-2">

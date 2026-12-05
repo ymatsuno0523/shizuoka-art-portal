@@ -309,16 +309,16 @@ export default function ActivityClient() {
                   </>
                 }
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-xs text-zinc-500">
+                <div className="flex min-w-0 items-center gap-2">
+                  <p className="min-w-0 truncate text-xs text-zinc-500">
                     {formatEventScheduleLabel(item)}
                   </p>
                   {isYearRoundEvent(item) ? (
-                    <span className="inline-flex h-4 items-center rounded-full bg-[#b78c4d] px-2 text-[10px] font-semibold leading-none text-white">
+                    <span className="inline-flex h-4 shrink-0 items-center rounded-full bg-[#b78c4d] px-2 text-[10px] font-semibold leading-none text-white">
                       定期
                     </span>
                   ) : isPastEvent(item) ? (
-                    <span className="inline-flex h-5 items-center rounded-full bg-zinc-100 px-2.5 text-[10px] font-semibold leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                    <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-zinc-100 px-2.5 text-[10px] font-semibold leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                       過去の展示
                     </span>
                   ) : null}

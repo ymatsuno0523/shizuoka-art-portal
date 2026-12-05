@@ -411,11 +411,10 @@ export default function EventForm({
         {yearRound ? (
           <label className="block text-sm">
             日程情報
-            <textarea
-              rows={3}
+            <input
               value={yearRoundText}
               onChange={(e) => setYearRoundText(e.target.value)}
-              placeholder={"例: およそ3ヶ月に1回\n次回日程は決まり次第、別イベントとして掲載します"}
+              placeholder="例: 毎月第一土曜日"
               className={`${inputClass} mt-1`}
             />
           </label>
